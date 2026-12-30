@@ -1,0 +1,102 @@
+# Understanding RAG
+
+## 1. Why Do We Need RAG?
+
+Large Language Models (LLMs) like Gemini and GPT
+have three major limitations.
+
+- **Private Knowledge:** They may not have access to
+  private documents or company data.
+- **Knowledge Cutoff:** They may not have the latest
+  information.
+- **Hallucination:** They can generate incorrect
+  information confidently.
+
+RAG helps address these limitations by providing
+relevant external information to the LLM.
+
+## 2. Different Approaches
+
+### Fine-Tuning
+
+Further training a pre-trained model using a specific
+dataset to update its model parameters.
+
+Example: Training a model to follow a company's
+customer support style.
+
+### In-Context Learning (ICL)
+
+Providing examples or information directly in the
+prompt without changing the model's weights.
+
+Example: Providing sample questions and answers
+to guide the model's response.
+
+### Retrieval-Augmented Generation (RAG)
+
+Retrieving relevant information from an external
+knowledge source and providing it to the LLM
+to generate an answer without retraining.
+
+Example: Answering questions using a YouTube
+video transcript.
+
+## 3. Real-World Example
+
+Imagine a two-hour YouTube video where Vector
+Databases are discussed for only two minutes.
+
+Instead of watching the entire video, you ask:
+
+**Question:** What did the instructor explain
+about Vector Databases?
+
+The RAG system retrieves the relevant transcript
+passages and generates an answer using that information.
+
+## 4. How Does RAG Work?
+
+![RAG Architecture](RAG-system.png)
+
+### Indexing
+Extract the transcript, split it into chunks,
+generate embeddings and store them in FAISS.
+
+### Retrieval
+Find the most relevant chunks based on the
+user's question.
+
+### Augmentation
+Combine the retrieved chunks with the user's
+question to create a prompt.
+
+### Generation
+Send the prompt to the LLM to generate an answer.
+
+## 5. Comparison
+
+| Feature | Fine-Tuning | ICL | RAG |
+|---|---|---|---|
+| Additional training | Yes | No | No |
+| Updates model weights | Yes | No | No |
+| Automatic retrieval | No | No | Yes |
+| Knowledge source | Training data | Prompt | External data |
+
+## 6. Key Benefits of RAG
+
+- Access to external and private knowledge.
+- Easy knowledge updates without retraining.
+- Reduced risk of hallucination.
+- More relevant and verifiable answers.
+
+## 7. Limitations
+
+- Depends on the quality of source data.
+- Retrieval may miss relevant information.
+- Incorrect answers are still possible.
+
+---
+
+[Back to README](../README.md) |
+[Next: Environment Setup](01-environment-setup.md)
