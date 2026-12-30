@@ -26,4 +26,4 @@ The path should end with `YouTube-RAG-Chatbot/.venv/bin/python`. The browser dis
 
 In a second Terminal tab, open the project folder and run `nano .env`. Enter the full key after `GOOGLE_API_KEY=`. Save with Control+O, Return, Control+X. Run the imports cell again. Never print the key or paste it into a notebook cell.
 
-**Interview question — Why use a virtual environment?** It isolates package versions per project. A notebook can still use another interpreter, which is why we checked the kernel path.
+**Why use a virtual environment?** It isolates package versions per project. A notebook can still use another interpreter, which is why we checked the kernel path.
