@@ -42,6 +42,14 @@ Language Model (LLM) to generate an answer.
 In this project, the YouTube video transcript acts as the
 external knowledge source.
 
+## RAG System Architecture
+
+The following diagram illustrates how a YouTube video
+transcript is processed, indexed and retrieved to
+generate answers to user questions.
+
+![RAG System Architecture](docs/RAG-system.png)
+
 ## How It Works
 
 The RAG pipeline consists of four main stages.
