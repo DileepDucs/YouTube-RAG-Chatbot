@@ -1,53 +1,140 @@
 # YouTube RAG Chatbot
 
-**Find the two minutes you need in a two-hour video.**
+A Retrieval-Augmented Generation (RAG) chatbot that helps
+users find specific information from YouTube videos without
+watching the entire video.
 
-Imagine you have a long lecture on linear regression. You want to know whether the instructor explained gradient descent and what example they used. Searching the title tells you very little. Watching the entire lecture takes two hours.
+Built using Python, LangChain, Google Gemini and FAISS.
 
-This notebook makes the video’s captions searchable. Ask a question and it retrieves passages that may contain the answer. Gemini uses those passages to write a reply.
+## Why This Project?
 
-[Start with the English tutorial](docs/00-understand-rag.md) · [Run the notebook](docs/01-environment-setup.md) · [Open the code](rag-using-langchain.ipynb)
+Imagine watching a two-hour YouTube video about Generative AI.
 
-## Try a question
+You want to know whether the instructor has discussed Vector
+Databases and how they work.
 
-> Does the instructor explain how gradient descent works, or just mention it?
+The instructor might have discussed this topic for just two
+minutes somewhere in the video.
 
-In the supplied CampusX **theory lesson**, the instructor uses gradient descent as an example of something a student might search for in another lecture. That shows a mention. It does not supply a worked explanation of the algorithm. This is a reading of the transcript, not a recorded Gemini response.
+Instead of watching the entire video, you can ask the chatbot
+a question and get an answer based on the video transcript.
 
-## How the search works
+## Example
 
-![Caption chunks become a local index. A question retrieves passages for the answer.](docs/images/rag-system.png)
+**User Question**
 
-1. **Index once.** Fetch captions, split them into overlapping passages and use Gemini to represent each passage as numbers. FAISS indexes those vectors locally.
-2. **Retrieve.** Represent the question the same way and find up to four nearby passages.
-3. **Augment.** Combine their original text with the question and instructions.
-4. **Generate.** Ask Gemini to answer from that evidence. Inspect the passages if the answer is unclear.
+Does the instructor explain Vector Databases in this video?
 
-## Run it
+**Sample Response**
 
-1. Follow the [macOS setup guide](docs/01-environment-setup.md). You need a Google API key and an accessible captioned video.
-2. In section 1a of the notebook, set `video_id` to the value after `v=` in a standard YouTube link, stopping before any `&`. Use the ID alone. The sample notebook video may differ from the theory lesson.
-3. Run the cells in order. Edit `question` in section 6 for each new question. To inspect the evidence, edit `query` in section 2 and rerun sections 2–4.
+Yes. The instructor explains how vector databases store
+embeddings and help retrieve information based on semantic
+similarity.
 
-## Scope
+## What is RAG?
 
-The idea works across languages when suitable captions and models are available. This notebook requests Hindi captions first and English second, then asks for an English answer. The transcript client selects an available track. The notebook does not translate the full video, analyse images, preserve timestamps or remember earlier turns.
+RAG stands for Retrieval-Augmented Generation.
 
-The index lives in memory. Google receives the caption chunks for embedding and each question for search. Generation sends the question and selected excerpts. Use content you can share and check [pricing](https://ai.google.dev/gemini-api/docs/pricing) before running.
+It is a technique that retrieves relevant information from
+an external knowledge source and provides it to a Large
+Language Model (LLM) to generate an answer.
 
-## Learning path
+In this project, the YouTube video transcript acts as the
+external knowledge source.
 
-| Guide | Question |
-| --- | --- |
-| [00 · Understand RAG](docs/00-understand-rag.md) | Why does the chatbot need a transcript? |
-| [01 · Setup](docs/01-environment-setup.md) | How do I run the project? |
-| [02 · Indexing](docs/02-indexing.md) | How do captions become searchable? |
-| [03 · Retrieval](docs/03-retrieval.md) | Which passages did the search find? |
-| [04 · Augmentation](docs/04-augmentation.md) | What goes into the prompt? |
-| [05 · Generation](docs/05-generation.md) | How can I check the answer? |
-| [06 · LCEL](docs/06-lcel.md) | How does one call connect the steps? |
-| [07 · Troubleshooting](docs/07-troubleshooting.md) | What should I rerun? |
-| [08 · Practice](docs/08-practice.md) | Can I test my understanding without an API key? |
-| [09 · Improvements](docs/09-improvements.md) | How could I add clickable timestamps? |
+## How It Works
 
-Project by [Dileep Kumar Jaiswal](https://github.com/DileepDucs), inspired by the CampusX RAG lessons and [practical tutorial](https://www.youtube.com/watch?v=J5_-l7WIO_w).
+The RAG pipeline consists of four main stages.
+
+### 1. Indexing
+
+- Extract the YouTube video transcript.
+- Split the transcript into smaller chunks.
+- Convert each chunk into an embedding.
+- Store the embeddings in a FAISS vector index.
+
+### 2. Retrieval
+
+- Accept the user's question.
+- Convert the question into an embedding.
+- Search for the most relevant transcript chunks.
+
+### 3. Augmentation
+
+- Combine the retrieved chunks with the user's question.
+- Create a prompt containing the relevant context.
+
+### 4. Generation
+
+- Send the prompt to Google Gemini.
+- Generate an answer using the retrieved information.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Programming language |
+| JupyterLab | Development environment |
+| LangChain | RAG pipeline orchestration |
+| YouTube Transcript API | Extract video captions |
+| Gemini Embedding 2 | Generate embeddings |
+| FAISS | Vector storage and similarity search |
+| Gemini 3.1 Flash-Lite | Generate answers |
+
+## Project Documentation
+
+| Topic | Documentation |
+|---|---|
+| Environment Setup | [Read More](docs/01-environment-setup.md) |
+| Indexing | [Read More](docs/02-indexing.md) |
+| Retrieval | [Read More](docs/03-retrieval.md) |
+| Augmentation | [Read More](docs/04-augmentation.md) |
+| Generation | [Read More](docs/05-generation.md) |
+| LangChain Expression Language | [Read More](docs/06-lcel.md) |
+| Troubleshooting | [Read More](docs/07-troubleshooting.md) |
+
+## Getting Started
+
+Follow the [Environment Setup Guide](docs/01-environment-setup.md).
+
+Open the [Jupyter Notebook](rag-using-langchain.ipynb)
+and execute the cells in sequence.
+
+## Current Limitations
+
+- Requires an accessible video transcript.
+- Currently accepts a YouTube video ID.
+- Currently configured for Hindi and English captions.
+- Processes one video at a time.
+- Does not preserve video timestamps.
+- Does not maintain conversation history.
+- Retrieval may miss relevant information.
+
+## Future Improvements
+
+- Direct YouTube URL support.
+- Multilingual transcript selection.
+- Timestamp-based answers.
+- Multiple video support.
+- Persistent vector storage.
+- Conversational memory.
+- Web or mobile application integration.
+
+## Learning Resources
+
+- [LangChain](https://docs.langchain.com/)
+- [Google Gemini API](https://ai.google.dev/)
+- [FAISS](https://github.com/facebookresearch/faiss)
+- [YouTube Transcript API](https://github.com/jdepoix/youtube-transcript-api)
+
+## Acknowledgement
+
+Inspired by the CampusX LangChain and RAG tutorials.
+This implementation uses Google Gemini and FAISS.
+
+## Author
+
+Dileep Kumar Jaiswal
+
+[GitHub](https://github.com/DileepDucs) |
+[LinkedIn](https://www.linkedin.com/in/dileepj/)
