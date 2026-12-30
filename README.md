@@ -1,78 +1,53 @@
 # YouTube RAG Chatbot
 
-Ask an English question about a Hindi YouTube video. This Jupyter notebook retrieves four passages from the captions and asks Gemini to answer in English using those passages.
+**Find the two minutes you need in a two-hour video.**
 
-**[Open the notebook](rag-using-langchain.ipynb)** · [Mac setup](docs/01-environment-setup.md) · [Troubleshooting](docs/07-troubleshooting.md)
+Imagine you have a long lecture on linear regression. You want to know whether the instructor explained gradient descent and what example they used. Searching the title tells you very little. Watching the entire lecture takes two hours.
 
-## Try one question
+This notebook makes the video’s captions searchable. Ask a question and it retrieves passages that may contain the answer. Gemini uses those passages to write a reply.
 
-> What are we building in this video?
+[Start with the English tutorial](docs/00-understand-rag.md) · [Run the notebook](docs/01-environment-setup.md) · [Open the code](rag-using-langchain.ipynb)
 
-An example answer based on the introduction is “The instructor builds a YouTube question-answering system using LangChain and retrieval-augmented generation.”
+## Try a question
 
-This is an illustrative answer. The model's wording and the passages it retrieves can vary. Try asking “What is the instructor’s favourite restaurant?” to check whether the assistant declines to guess when the evidence is missing.
+> Does the instructor explain how gradient descent works, or just mention it?
 
-## How it works
+In the supplied CampusX **theory lesson**, the instructor uses gradient descent as an example of something a student might search for in another lecture. That shows a mention. It does not supply a worked explanation of the algorithm. This is a reading of the transcript, not a recorded Gemini response.
 
-Index the captions once per notebook session. Each new question reuses the same in-memory FAISS index.
+## How the search works
 
-```mermaid
-flowchart TD
-    A[YouTube captions] --> B[Split into overlapping chunks]
-    B --> C[Gemini document embeddings]
-    C --> D[FAISS index on Mac]
-    Q[English question] --> E[Gemini query embedding]
-    E --> F[Similarity search]
-    D --> F
-    F --> G[Four transcript passages]
-    G --> H[Prompt]
-    Q --> H
-    H --> I[Gemini Flash-Lite]
-    I --> J[English answer]
-```
+![Caption chunks become a local index. A question retrieves passages for the answer.](docs/images/rag-system.png)
 
-## What the first run showed
+1. **Index once.** Fetch captions, split them into overlapping passages and use Gemini to represent each passage as numbers. FAISS indexes those vectors locally.
+2. **Retrieve.** Represent the question the same way and find up to four nearby passages.
+3. **Augment.** Combine their original text with the question and instructions.
+4. **Generate.** Ask Gemini to answer from that evidence. Inspect the passages if the answer is unclear.
 
-On the [CampusX tutorial](https://www.youtube.com/watch?v=J5_-l7WIO_w), the English question “What is RAG?” returned Hindi passages. The first passage mentions a definition in a previous lesson. A relevant match alone doesn't prove that it answers the question.
+## Run it
 
-| Measurement | Observed value |
-| --- | ---: |
-| Maximum chunk size | 1,000 characters |
-| Target overlap | 200 characters |
-| Documents / indexed vectors | 51 / 51 |
-| Dimensions per vector | 3,072 |
-| Passages per query | 4 |
+1. Follow the [macOS setup guide](docs/01-environment-setup.md). You need a Google API key and an accessible captioned video.
+2. In section 1a of the notebook, set `video_id` to the value after `v=` in a standard YouTube link, stopping before any `&`. Use the ID alone. The sample notebook video may differ from the theory lesson.
+3. Run the cells in order. Edit `question` in section 6 for each new question. To inspect the evidence, edit `query` in section 2 and rerun sections 2–4.
 
-Caption edits, other videos and model changes can affect these numbers.
+## Scope
 
-## Run on macOS
+The idea works across languages when suitable captions and models are available. This notebook requests Hindi captions first and English second, then asks for an English answer. The transcript client selects an available track. The notebook does not translate the full video, analyse images, preserve timestamps or remember earlier turns.
 
-```bash
-git clone https://github.com/DileepDucs/YouTube-RAG-Chatbot.git
-cd YouTube-RAG-Chatbot
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-cp -n .env.example .env
-nano .env
-```
+The index lives in memory. Google receives the caption chunks for embedding and each question for search. Generation sends the question and selected excerpts. Use content you can share and check [pricing](https://ai.google.dev/gemini-api/docs/pricing) before running.
 
-Set `GOOGLE_API_KEY` in `.env` using your own [Google AI Studio key](https://aistudio.google.com/apikey). Save, run `jupyter lab`, open the notebook and execute cells from the top with **Shift + Enter**.
+## Learning path
 
-The notebook sends caption text and questions to Google. Use public material and check your project's quotas and billing before running. No OpenAI key is needed.
-
-## Learning guide
-
-| Stage | Question |
+| Guide | Question |
 | --- | --- |
-| [01 · Environment](docs/01-environment-setup.md) | Which Python interpreter runs the notebook? |
-| [02 · Indexing](docs/02-indexing.md) | How do captions become searchable vectors? |
-| [03 · Retrieval](docs/03-retrieval.md) | Why can an English query find Hindi passages? |
-| [04 · Augmentation](docs/04-augmentation.md) | What evidence does the model actually receive? |
-| [05 · Generation](docs/05-generation.md) | How do we evaluate the answer? |
-| [06 · LCEL](docs/06-lcel.md) | How does one call run the pipeline? |
-| [07 · Troubleshooting](docs/07-troubleshooting.md) | How do we isolate failures? |
+| [00 · Understand RAG](docs/00-understand-rag.md) | Why does the chatbot need a transcript? |
+| [01 · Setup](docs/01-environment-setup.md) | How do I run the project? |
+| [02 · Indexing](docs/02-indexing.md) | How do captions become searchable? |
+| [03 · Retrieval](docs/03-retrieval.md) | Which passages did the search find? |
+| [04 · Augmentation](docs/04-augmentation.md) | What goes into the prompt? |
+| [05 · Generation](docs/05-generation.md) | How can I check the answer? |
+| [06 · LCEL](docs/06-lcel.md) | How does one call connect the steps? |
+| [07 · Troubleshooting](docs/07-troubleshooting.md) | What should I rerun? |
+| [08 · Practice](docs/08-practice.md) | Can I test my understanding without an API key? |
+| [09 · Improvements](docs/09-improvements.md) | How could I add clickable timestamps? |
 
-## Scope and credit
-
-A learning project by [Dileep Kumar Jaiswal](https://github.com/DileepDucs), following [CampusX, LangChain video 15](https://www.youtube.com/watch?v=J5_-l7WIO_w). This version uses local JupyterLab, Gemini embeddings and Gemini generation. It handles one captioned video at a time. Questions are independent. It has no conversation memory, visual analysis or timestamp citations.
+Project by [Dileep Kumar Jaiswal](https://github.com/DileepDucs), inspired by the CampusX RAG lessons and [practical tutorial](https://www.youtube.com/watch?v=J5_-l7WIO_w).
